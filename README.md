@@ -8,7 +8,7 @@
 <br>
 [![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/) [![Express.js](https://img.shields.io/badge/Express.js-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/) [![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/) [![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/pt-BR/docs/Web/JavaScript) [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](https://developer.mozilla.org/pt-BR/docs/Web/HTML) [![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)](https://developer.mozilla.org/pt-BR/docs/Web/CSS) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](./LICENSE)
 
-##### [Sobre](#-sobre) • [Funcionalidades](#-funcionalidades) • [Tecnologias](#-tecnologias) • [Arquitetura](#-arquitetura) • [Instalação](#-instalação) • [Uso](#-uso) • [API](#-api) • [Estrutura](#-estrutura-do-projeto) • [Próximos Passos](#-próximos-passos)
+##### [Sobre](#-sobre) • [Instalação](#-instalação) • [Funcionalidades](#-funcionalidades) • [Tecnologias](#-tecnologias) • [Arquitetura](#-arquitetura) • [Uso](#-uso) • [API](#-api) • [Estrutura](#-estrutura-do-projeto) • [Próximos Passos](#-próximos-passos)
 
 </div>
 
@@ -21,6 +21,175 @@ O **Fye Finance Tracker** é uma aplicação web do tipo finance tracker desenvo
 O projeto nasceu de uma dor real: a falta de uma ferramenta prática e visualmente clara para o controle financeiro pessoal. Mais do que um exercício acadêmico, o Fye é um MVP (Minimum Viable Product) funcional que visa contribuir com a educação financeira — tema urgente no Brasil, onde mais de 81 milhões de pessoas estão inadimplentes e apenas 39% da população sente ter real controle sobre suas finanças (Serasa Experian / Creditas, 2025–2026).
 
 > Projeto desenvolvido por [Daniel Bueno](https://danbueno.com).
+
+---
+
+## 📦 Instalação
+
+Há duas formas de rodar o projeto: com **Docker** (recomendado, sobe aplicação e banco com um único comando) ou **manualmente**, com Node.js e MySQL instalados na máquina.
+
+### 🐳 Opção 1: Docker (recomendado)
+
+#### Pré-requisitos
+
+- [Docker](https://docs.docker.com/get-docker/) com o plugin [Docker Compose](https://docs.docker.com/compose/install/) (v2)
+- [Git](https://git-scm.com/)
+- Chave de API do [Google Gemini](https://aistudio.google.com/) (opcional)
+
+#### 1. Clone o repositório
+
+```bash
+git clone https://github.com/danielsrbueno/fye-finance-tracker.git
+cd fye-finance-tracker
+```
+
+#### 2. Configure as variáveis de ambiente
+
+Copie o modelo e preencha os valores:
+
+```bash
+cp .env.example .env
+```
+
+Exemplo de `.env` para uso com Docker:
+
+```env
+# Ambiente
+ENVIRONMENT=prod
+
+# Banco de Dados (usado pela aplicação)
+DB_HOST=fye_database
+DB_DATABASE=fintrack
+DB_USER=root
+DB_PASSWORD=defina_uma_senha_forte
+DB_PORT=3306
+
+# Aplicação
+APP_PORT=3333
+APP_HOST=0.0.0.0
+
+# IA
+GEMINI_API_KEY=sua_chave_gemini_aqui
+
+# Criação do container MySQL
+MYSQL_DATABASE=fintrack
+MYSQL_ROOT_PASSWORD=defina_uma_senha_forte
+```
+
+> **Atenção aos valores:**
+> - `DB_PASSWORD` deve ser **igual** a `MYSQL_ROOT_PASSWORD`, e `DB_USER` deve ser `root`, pois o container do MySQL é criado apenas com o usuário root.
+> - `DB_DATABASE` deve ser igual a `MYSQL_DATABASE`.
+> - `APP_PORT` precisa ser `3333`, porta exposta pelo container da aplicação. `APP_HOST=0.0.0.0` permite que a aplicação receba conexões de fora do container.
+
+#### 3. Suba os containers
+
+```bash
+docker compose up -d --build
+```
+
+Serão criados dois containers:
+
+| Container | Serviço | Porta |
+|---|---|---|
+| `fye_database` | MySQL | `(não é exposto)` |
+| `fye_app` | Node.js + Express | `3333` |
+
+Os dados do banco ficam persistidos no volume `mysql_data`, então continuam existindo mesmo se os containers forem recriados. A aplicação só inicia depois que o container do banco é criado (`depends_on`) e ambos reiniciam automaticamente (`restart: unless-stopped`).
+
+> **Usuário de demo:**
+> - Email: `daniel@danbueno.com`
+> - Senha: `hash123`
+
+#### 4. Acesse no navegador
+
+```
+http://localhost:3333
+```
+
+---
+
+### 🔧 Opção 2: Instalação manual
+
+#### Pré-requisitos
+
+- [Node.js](https://nodejs.org/) v18 ou superior
+- [MySQL Server](https://dev.mysql.com/downloads/mysql/) (local ou via VirtualBox)
+- [Git](https://git-scm.com/)
+- Chave de API do [Google Gemini](https://aistudio.google.com/)
+
+#### 1. Clone o repositório
+
+```bash
+git clone https://github.com/danielsrbueno/fye-finance-tracker.git
+cd fye-finance-tracker
+```
+
+#### 2. Instale as dependências
+
+```bash
+npm install
+```
+
+#### 3. Configure o banco de dados
+
+Execute o schema SQL no seu servidor MySQL:
+
+```bash
+mysql -u root -p < src/database/schema.sql
+```
+
+Isso irá criar o banco `fintrack` com todas as tabelas, os tipos de item e um usuário de demonstração com dados mockados para os meses de abril, maio e junho de 2026.
+
+> **Usuário de demo criado:**
+> - Email: `daniel@danbueno.com`
+> - Senha: `hash123`
+
+#### 4. Configure as variáveis de ambiente
+
+Crie um arquivo `.env.dev` na raiz do projeto (para desenvolvimento):
+
+```env
+# Ambiente
+ENVIRONMENT=dev
+
+# Banco de Dados
+DB_HOST=localhost
+DB_DATABASE=fintrack
+DB_USER=seu_usuario_mysql
+DB_PASSWORD=sua_senha_mysql
+DB_PORT=3306
+
+# Servidor
+APP_PORT=3000
+APP_HOST=localhost
+
+# IA
+GEMINI_API_KEY=sua_chave_gemini_aqui
+```
+
+> Para produção, crie um arquivo `.env` com `ENVIRONMENT=prod`.
+
+#### 5. Inicie a aplicação
+
+**Desenvolvimento (com hot reload):**
+```bash
+npm run dev
+```
+
+**Produção:**
+```bash
+npm start
+```
+
+#### 6. Acesse no navegador
+
+```
+http://localhost:3000
+```
+
+---
+
+> **Nota sobre o Gemini:** A versão gratuita da API possui limite de tokens. Para uso intenso, considere um plano pago.
 
 ---
 
@@ -192,89 +361,6 @@ passwd = sha2('senha_do_usuario', 256)
 
 ---
 
-## 📦 Instalação
-
-### Pré-requisitos
-
-- [Node.js](https://nodejs.org/) v18 ou superior
-- [MySQL Server](https://dev.mysql.com/downloads/mysql/) (local ou via VirtualBox)
-- [Git](https://git-scm.com/)
-- Chave de API do [Google Gemini](https://aistudio.google.com/)
-
-### 1. Clone o repositório
-
-```bash
-git clone https://github.com/danielsrbueno/fye-finance-tracker.git
-cd fye-finance-tracker
-```
-
-### 2. Instale as dependências
-
-```bash
-npm install
-```
-
-### 3. Configure o banco de dados
-
-Execute o schema SQL no seu servidor MySQL:
-
-```bash
-mysql -u root -p < src/database/schema.sql
-```
-
-Isso irá criar o banco `fintrack` com todas as tabelas, os tipos de item e um usuário de demonstração com dados mockados para os meses de abril, maio e junho de 2026.
-
-> **Usuário de demo criado:**
-> - Email: `daniel@danbueno.com`
-> - Senha: `hash123`
-
-### 4. Configure as variáveis de ambiente
-
-Crie um arquivo `.env.dev` na raiz do projeto (para desenvolvimento):
-
-```env
-# Ambiente
-ENVIRONMENT=dev
-
-# Banco de Dados
-DB_HOST=localhost
-DB_DATABASE=fintrack
-DB_USER=seu_usuario_mysql
-DB_PASSWORD=sua_senha_mysql
-DB_PORT=3306
-
-# Servidor
-APP_PORT=3000
-APP_HOST=localhost
-
-# IA
-GEMINI_API_KEY=sua_chave_gemini_aqui
-```
-
-> Para produção, crie um arquivo `.env` com `ENVIRONMENT=prod`.
-
-> **Nota sobre o Gemini:** A versão gratuita da API possui limite de tokens. Para uso intenso, considere um plano pago.
-
-### 5. Inicie a aplicação
-
-**Desenvolvimento (com hot reload):**
-```bash
-npm run dev
-```
-
-**Produção:**
-```bash
-npm start
-```
-
-### 6. Acesse no navegador
-
-```
-http://localhost:3000
-```
-
----
-
 ## 🚀 Uso
 
 ### Fluxo principal
@@ -363,6 +449,10 @@ fye-finance-tracker/
 ├── app.js                          # Entry point — configura Express e rotas
 ├── package.json
 ├── .env.example                    # Modelo de variáveis de ambiente
+├── docker-compose.yml              # Orquestração dos containers (app + banco)
+├── docker/
+│   ├── Dockerfile.database         # Imagem do MySQL
+│   └── Dockerfile.prod             # Imagem da aplicação (produção)
 ├── .gitignore
 ├── LICENSE
 │
