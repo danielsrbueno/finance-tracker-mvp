@@ -1,0 +1,31 @@
+services:
+  fye_database: 
+    build: 
+      context: .
+      dockerfile: docker/Dockerfile.database
+    container_name: fye_database
+    ports:
+    - "3306:3306"
+    env_file:
+      - .env
+    volumes: 
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+    
+  fye_app:
+    build: 
+      context: .
+      dockerfile: docker/Dockerfile.prod
+    container_name: fye_app
+    environment:
+      DB_HOST: fye_database
+    ports:
+      - "3333:3333"
+    env_file:
+      - .env
+    restart: unless-stopped
+    depends_on:
+      - fye_database
+
+volumes:
+  mysql_data:
