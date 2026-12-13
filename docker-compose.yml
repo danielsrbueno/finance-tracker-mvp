@@ -4,8 +4,6 @@ services:
       context: .
       dockerfile: docker/Dockerfile.database
     container_name: fye_database
-    ports:
-    - "3306:3306"
     env_file:
       - .env
     volumes: 
