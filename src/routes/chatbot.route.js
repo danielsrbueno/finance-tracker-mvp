@@ -1,7 +1,7 @@
 const express = require('express')
 const router = express.Router()
 
-const chatbotController = require("../controllers/chatBot.controller")
+const chatbotController = require("../controllers/chatbot.controller")
 
 router.post("/send-message", (req, res) => {
   chatbotController.sendMessage(req, res)
